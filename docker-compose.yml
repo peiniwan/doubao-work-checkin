@@ -1,0 +1,13 @@
+services:
+  doubao-checkin:
+    build:
+      context: .
+    container_name: doubao-checkin
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TZ: Asia/Shanghai
+    volumes:
+      # 截图、日志、cookie 文件都落在宿主机 ./data
+      - ./data:/data

@@ -1,0 +1,33 @@
+[Unit]
+Description=Doubao Work daily checkin (cookie mode)
+Documentation=https://github.com/peiniwan/doubao-work-checkin
+After=network-online.target
+Wants=network-online.target
+# Chromium 起不来时别无限刷（这两个键属于 [Unit]，放 [Service] 会被忽略）
+StartLimitIntervalSec=1800
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/doubao-checkin
+Environment=DOUBAO_COOKIE_FILE=/home/ubuntu/doubao-checkin/data/cookie.json
+Environment=DOUBAO_DATA_DIR=/home/ubuntu/doubao-checkin/data
+Environment=DOUBAO_SCHEDULE_HOUR=9
+Environment=DOUBAO_SCHEDULE_MINUTE=20
+Environment=TZ=Asia/Shanghai
+Environment=PYTHONUNBUFFERED=1
+
+ExecStart=/home/ubuntu/doubao-checkin/.venv/bin/python checkin.py --loop
+
+# 崩溃自愈；脚本自己是幂等的，重启不会重复领
+Restart=on-failure
+RestartSec=60
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=doubao-checkin
+
+[Install]
+WantedBy=multi-user.target
