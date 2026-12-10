@@ -52,6 +52,35 @@ sudo systemctl edit doubao-checkin    # 加 Environment=DOUBAO_SCHEDULE_HOUR=8
 sudo systemctl restart doubao-checkin
 ```
 
+## 通知配置
+
+默认**只在失败时**推消息。想让成功也收到一条确认（每天一条），加个环境变量即可，不用改原 unit：
+
+```bash
+sudo mkdir -p /etc/systemd/system/doubao-checkin.service.d
+sudo tee /etc/systemd/system/doubao-checkin.service.d/override.conf <<'EOF'
+[Service]
+Environment=DOUBAO_NOTIFY=feishu
+Environment=FEISHU_WEBHOOK=https://open.feishu.cn/open-apis/bot/v2/hook/<your-token>
+Environment=DOUBAO_NOTIFY_ON_SUCCESS=1
+EOF
+sudo systemctl daemon-reload && sudo systemctl restart doubao-checkin
+```
+
+三个开关：
+
+| 配置 | 效果 |
+|---|---|
+| 什么都不加 | 只有失败才推 |
+| `DOUBAO_NOTIFY_ON_SUCCESS=1` | 签到成功也推（每天一条） |
+| `DOUBAO_NOTIFY_ON_ALREADY=1` | 当天已签过也推（一般不需要，容易变噪音） |
+
+可选的通道和各自需要的变量见仓库根目录 README 的「通知」一节。
+
+> `systemctl edit` 在非交互环境（脚本、CI）里会卡在编辑器，改用上面的 `sudo tee` 直接写文件。
+>
+> 国内机器发 Telegram 必须有境外出口（直连 `api.telegram.org` 是 000 / 超时），优先用 `feishu`、`wecom`、`serverchan`，都是国内直连。
+
 ## 更新代码
 
 服务器上是直接解包部署的，没有 git 仓库，覆盖文件即可：
